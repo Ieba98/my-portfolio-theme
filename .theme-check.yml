@@ -1,4 +1,11 @@
-MatchingTranslations:
-  enabled: false
+extends:
+  - theme-check:recommended
+
+# Paths to ignore (globs)
+ignore:
+  - "node_modules/**"
+  - "snippets/*-icon.liquid"
+
+# Example: tweak a check (optional)
 TemplateLength:
   enabled: false
