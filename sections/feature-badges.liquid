@@ -1,0 +1,76 @@
+{% comment %}
+  Section: Feature badges
+  How to add on Home: Online Store → Themes → Customize → Home page → Add section → “Feature badges”.
+  Accessible markup with aria-labelledby, h2, and list semantics. No inline CSS; styles in assets/feature-badges.css.
+{% endcomment %}
+{{ 'feature-badges.css' | asset_url | stylesheet_tag }}
+
+<section id="feature-badges-{{ section.id }}" class="feature-badges" aria-labelledby="feature-badges-heading-{{ section.id }}">
+  <div class="feature-badges__inner page-width">
+    {% if section.settings.heading != blank %}
+      <h2 id="feature-badges-heading-{{ section.id }}" class="feature-badges__heading">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+
+    <ul class="feature-badges__list" role="list">
+      {% for block in section.blocks %}
+        {% if block.type == 'badge' %}
+          <li class="feature-badges__item" {{ block.shopify_attributes }}>
+            {% if block.settings.title != blank %}
+              <h3 class="feature-badges__title">{{ block.settings.title | escape }}</h3>
+            {% endif %}
+            {% if block.settings.text != blank %}
+              <p class="feature-badges__text">{{ block.settings.text | escape }}</p>
+            {% endif %}
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Feature badges",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why shop with us"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Fast shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "2–3 business days"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Feature badges",
+      "category": "Custom",
+      "blocks": [
+        { "type": "badge" },
+        { "type": "badge" },
+        { "type": "badge" }
+      ]
+    }
+  ]
+}
+{% endschema %} 

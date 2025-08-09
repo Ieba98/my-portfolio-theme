@@ -1,0 +1,82 @@
+{% comment %}
+  Section: Testimonials slider
+  Usage: Online Store → Themes → Customize → Home page → Add section → “Testimonials slider”. Add 3–5 testimonial blocks for best layout.
+  Implementation: CSS-first scroll-snap slider with reduced-motion friendly behavior; tiny JS (<=25 lines) enhances prev/next buttons. No external libs.
+{% endcomment %}
+{{ 'testimonials-slider.css' | asset_url | stylesheet_tag }}
+
+<section id="testimonials-slider-{{ section.id }}" class="testimonials-slider" aria-label="{{ section.settings.heading | default: 'Testimonials' | escape }}">
+  <div class="testimonials-slider__inner page-width">
+    {% if section.settings.heading != blank %}
+      <h2 class="testimonials-slider__heading">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+
+    <div class="testimonials-slider__controls">
+      <button type="button" class="testimonials-slider__btn" data-prev aria-label="Previous testimonials">&larr;</button>
+      <button type="button" class="testimonials-slider__btn" data-next aria-label="Next testimonials">&rarr;</button>
+    </div>
+
+    <div class="testimonials-slider__track" data-scroller tabindex="0">
+      {% for block in section.blocks %}
+        {% if block.type == 'testimonial' %}
+          <article class="testimonials-slider__slide" data-slide {{ block.shopify_attributes }}>
+            <blockquote class="testimonials-slider__quote">
+              {% if block.settings.quote != blank %}
+                <p>“{{ block.settings.quote | escape }}”</p>
+              {% endif %}
+              <footer class="testimonials-slider__cite">
+                {% if block.settings.author != blank %}
+                  <span class="testimonials-slider__author">{{ block.settings.author | escape }}</span>
+                {% endif %}
+                {% if block.settings.role != blank %}
+                  <span class="testimonials-slider__role">&nbsp;· {{ block.settings.role | escape }}</span>
+                {% endif %}
+              </footer>
+            </blockquote>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const s=document.getElementById('testimonials-slider-{{ section.id }}');
+    if(!s) return; const sc=s.querySelector('[data-scroller]');
+    const p=s.querySelector('[data-prev]'); const n=s.querySelector('[data-next]');
+    if(!sc||!p||!n) return; function by(d){
+      const c=sc.querySelector('[data-slide]');
+      const gap=parseFloat(getComputedStyle(sc).columnGap||getComputedStyle(sc).gap||'16');
+      const w=c?c.getBoundingClientRect().width+gap:300; sc.scrollBy({left:d*w,behavior:(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth')});
+    }
+    p.addEventListener('click',()=>by(-1)); n.addEventListener('click',()=>by(1));
+  })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Testimonials slider",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What customers say" }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "This theme is fantastic!" },
+        { "type": "text", "id": "author", "label": "Author", "default": "Alex Doe" },
+        { "type": "text", "id": "role", "label": "Role", "default": "Verified customer" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    { "name": "Testimonials slider", "category": "Custom", "blocks": [
+      { "type": "testimonial" }, { "type": "testimonial" }, { "type": "testimonial" }
+    ]}
+  ]
+}
+{% endschema %} 
